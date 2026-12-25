@@ -30,9 +30,9 @@ export function SpeakingSection() {
       </RevealOnScroll>
 
       {/* Talks list — only shown when entries exist */}
-      {talks.length > 0 && (
+      {talks.filter(t => t.visible !== false).length > 0 && (
         <div className="mt-6 flex flex-col gap-4">
-          {talks.map((t, i) => (
+          {talks.filter(t => t.visible !== false).map((t, i) => (
             <RevealOnScroll key={t.title} delay={i * 0.08}>
               <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex-1">

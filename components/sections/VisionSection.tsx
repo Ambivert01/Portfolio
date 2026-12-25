@@ -14,7 +14,7 @@ export function VisionSection() {
         <h2 className="mt-2 font-display text-2xl font-medium text-fg md:text-3xl">Vision Board</h2>
       </RevealOnScroll>
       <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {visionBoard.map((v, i) => (
+        {visionBoard.filter(v => v.visible !== false).map((v, i) => (
           <RevealOnScroll key={v.title} delay={i * 0.08}>
             <Card className="flex h-full flex-col">
               <Badge tone={statusTone[v.status]}>{statusLabel[v.status]}</Badge>

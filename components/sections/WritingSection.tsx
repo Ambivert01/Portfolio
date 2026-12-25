@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/Badge";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
 export function WritingSection() {
-  if (articles.length === 0) {
+  const visible = articles.filter(a => a.visible !== false);
+  if (visible.length === 0) {
     return (
       <section className="mx-auto max-w-content px-6 py-20">
         <div className="rounded-xl border border-border/60 bg-bg-elevated/60 p-8 text-center backdrop-blur-sm">
@@ -17,7 +18,7 @@ export function WritingSection() {
   return (
     <section className="mx-auto max-w-content px-6 py-20">
       <div className="flex flex-col gap-4">
-        {articles.map((a, i) => (
+        {visible.map((a, i) => (
           <RevealOnScroll key={`${a.title}-${i}`} delay={i * 0.08}>
             <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex-1">

@@ -2,6 +2,7 @@ export type VisionItem = {
   title: string;
   status: "idea" | "building" | "shipped";
   description: string;
+  visible?: boolean;
 };
 
 export const visionBoard: VisionItem[] = [

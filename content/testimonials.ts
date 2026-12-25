@@ -3,6 +3,7 @@ export type Testimonial = {
   name: string;
   title: string;
   avatarInitials: string;
+  visible?: boolean;
 };
 
 export const testimonials: Testimonial[] = [

@@ -19,7 +19,7 @@ export function ResearchSection() {
   return (
     <section className="mx-auto max-w-content px-6 py-20">
       <div className="flex flex-col gap-5">
-        {publications.map((p, i) => (
+        {publications.filter(p => p.visible !== false).map((p, i) => (
           <RevealOnScroll key={p.title} delay={i * 0.08}>
             <Card className="flex h-full flex-col">
               {/* top row: status badge */}

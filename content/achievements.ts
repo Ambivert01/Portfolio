@@ -4,6 +4,7 @@ export type Achievement = {
   year: string;
   description: string;
   image?: string;
+  visible?: boolean;
 };
 
 export const achievements: Achievement[] = [

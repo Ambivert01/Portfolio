@@ -12,7 +12,7 @@ export function AchievementsSection() {
   return (
     <section className="mx-auto max-w-content px-6 py-20">
       <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {achievements.map((a, i) => (
+        {achievements.filter(a => a.visible !== false).map((a, i) => (
           <RevealOnScroll key={a.title} delay={i * 0.08}>
             <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-bg-elevated transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-xl hover:shadow-accent/8">
 

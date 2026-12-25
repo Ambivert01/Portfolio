@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
-const realContributions = openSource.filter((o) => !o.repo.startsWith("["));
+const realContributions = openSource.filter((o) => !o.repo.startsWith("[") && o.visible !== false);
 
 export function OpenSourceSection() {
   return (

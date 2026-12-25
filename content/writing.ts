@@ -4,6 +4,7 @@ export type Article = {
   year: string;
   summary: string;
   link: string;
+  visible?: boolean;
 };
 
 export const articles: Article[] = [

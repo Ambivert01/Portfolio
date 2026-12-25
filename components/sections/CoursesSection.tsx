@@ -1,8 +1,8 @@
 import { courses } from "@/content/courses";
 
 export function CoursesSection() {
-  const completed = courses.filter((c) => c.status === "completed");
-  const ongoing = courses.filter((c) => c.status === "ongoing");
+  const completed = courses.filter((c) => c.status === "completed" && c.visible !== false);
+  const ongoing = courses.filter((c) => c.status === "ongoing" && c.visible !== false);
 
   return (
     <div>

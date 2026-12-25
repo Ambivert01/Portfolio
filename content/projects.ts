@@ -66,6 +66,7 @@ export type Project = {
   heroImage?: string;
   gallery?: string[];
   featured: boolean;
+  visible?: boolean;
   docs?: ProjectDoc;
 };
 

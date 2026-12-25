@@ -6,7 +6,7 @@ export function ExperienceTimeline() {
   return (
     <section className="mx-auto max-w-content px-6 py-20">
       <div className="flex flex-col gap-4">
-        {experience.map((e, i) => (
+        {experience.filter(e => e.visible !== false).map((e, i) => (
           <RevealOnScroll key={i} delay={i * 0.08}>
             <div className="rounded-xl border border-border/60 bg-bg-elevated/60 p-6 backdrop-blur-sm transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/8">
               {/* top row: period + active badge */}

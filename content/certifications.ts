@@ -3,6 +3,7 @@ export type Certification = {
   issuer: string;
   year: string;
   image?: string;
+  visible?: boolean;
 };
 
 export const certifications: Certification[] = [

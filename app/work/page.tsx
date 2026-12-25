@@ -20,10 +20,12 @@ export default function WorkPage() {
   const [filter, setFilter] = useState<Filter>("all");
 
   const available = statuses.filter(
-    (s) => s === "all" || projects.some((p) => p.status === s)
+    (s) => s === "all" || projects.some((p) => p.status === s && p.visible !== false)
   );
 
-  const filtered = filter === "all" ? projects : projects.filter((p) => p.status === filter);
+  const filtered = filter === "all"
+    ? projects.filter((p) => p.visible !== false)
+    : projects.filter((p) => p.status === filter && p.visible !== false);
 
   return (
     <section className="mx-auto max-w-content px-6 py-20">
@@ -48,7 +50,7 @@ export default function WorkPage() {
             {statusLabels[s]}
             {s !== "all" && (
               <span className="ml-1.5 text-fg-subtle">
-                {projects.filter((p) => p.status === s).length}
+                {projects.filter((p) => p.status === s && p.visible !== false).length}
               </span>
             )}
           </button>

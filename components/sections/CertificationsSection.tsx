@@ -8,7 +8,8 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 export function CertificationsSection() {
   const [lightbox, setLightbox] = useState<string | null>(null);
 
-  if (certifications.length === 0) return null;
+  const visible = certifications.filter(c => c.visible !== false);
+  if (visible.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-content px-6 py-20">
@@ -18,7 +19,7 @@ export function CertificationsSection() {
       </RevealOnScroll>
 
       <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {certifications.map((c, i) => (
+        {visible.map((c, i) => (
           <RevealOnScroll key={c.name} delay={i * 0.08}>
             <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-bg-elevated transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-xl hover:shadow-accent/8">
 

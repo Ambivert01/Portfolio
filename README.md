@@ -1,4 +1,4 @@
-# Portfolio - Developing Phase
+# Portfolio
 
 Personal portfolio — Next.js 15 · TypeScript · Tailwind CSS · Framer Motion.  
 Live: **[PARTH'S PORTFOLIO](https://portfolio-ambivert01.vercel.app)**
@@ -23,7 +23,7 @@ Live: **[PARTH'S PORTFOLIO](https://portfolio-ambivert01.vercel.app)**
 
 ```
 portfolio/
-├── app/                        # Next.js App Router pages
+├── app/
 │   ├── page.tsx                # Home (/)
 │   ├── about/                  # /about
 │   ├── achievements/           # /achievements
@@ -37,21 +37,31 @@ portfolio/
 │   ├── stack/                  # /stack
 │   ├── work/                   # /work
 │   ├── work/[slug]/            # /work/:slug (case studies)
-│   └── writing/                # /writing
+│   ├── writing/                # /writing
+│   ├── admin-x9k2/             # Hidden admin panel (not linked publicly)
+│   │   ├── page.tsx            # Password gate + admin shell
+│   │   ├── AdminShell.tsx      # Sidebar + editor routing
+│   │   └── editors/            # One editor component per content section (26 total)
+│   └── api/admin/
+│       ├── auth/route.ts       # POST — password login, returns token
+│       ├── content/route.ts    # GET/POST — read/write content .ts files
+│       └── files/route.ts      # GET/POST/DELETE — manage /public files
 ├── components/
 │   ├── layout/
 │   │   ├── Nav.tsx             # Sticky navbar, mobile menu, Cmd+K trigger
 │   │   └── Footer.tsx          # Sitemap links, social links, track-rule divider
-│   ├── sections/               # One component per content section (29 total)
-│   └── ui/                     # Reusable primitives (18 total)
-├── content/                    # All site data — edit only these files
+│   ├── sections/               # One component per content section (32 total)
+│   └── ui/                     # Reusable primitives (21 total)
+├── content/                    # All site data — edit via admin panel or directly
 ├── styles/
 │   └── globals.css             # CSS variables, theme tokens, animations
 ├── lib/
-│   └── cn.ts                   # clsx + tailwind-merge utility
+│   ├── cn.ts                   # clsx + tailwind-merge utility
+│   └── syncSkills.ts           # Syncs project stacks into skill groups
 └── public/
     ├── Profile.png             # Hero profile photo
-    └── resume.pdf              # Downloadable resume (add before deploy)
+    ├── resume.pdf              # Downloadable resume
+    └── certs/                  # Certificate images
 ```
 
 ---
@@ -74,25 +84,93 @@ portfolio/
 | `/changelog` | Site update history |
 | `/legal/privacy` | Privacy policy |
 | `/legal/license` | License |
+| `/admin-x9k2` | Hidden admin panel — password protected, not linked publicly |
+
+---
+
+## Admin Panel
+
+A hidden admin UI at `/admin-x9k2` for managing all content visually without editing TypeScript files.
+
+### Access
+- URL: `/admin-x9k2`
+- Password: set via `ADMIN_PASSWORD` in `.env.local`
+- Token stored in `localStorage` — expires after 24 hours
+
+### What it covers
+Every content section has a dedicated editor — 26 total:
+
+| Editor | Controls |
+|---|---|
+| Site Config | Name, role, tagline, email, social links, resume URL, availability |
+| Projects | Full CRUD — all fields including complete docs, use cases, architecture diagrams |
+| Experience | Work timeline entries |
+| Education | Degrees + test scores |
+| Skills | Skill groups with items |
+| Achievements | Awards + NOW strip (homepage) |
+| Certifications | Certs with image preview |
+| Research | Publications and technical reports |
+| Writing | Blog posts and articles |
+| Speaking | Speaking style card + talks list |
+| Testimonials | Quotes with name, title, initials |
+| Coding Profiles | Platform handles and stats |
+| Open Source | OSS contributions |
+| Press | Press mentions |
+| Leadership | Leadership and community roles |
+| Languages | Spoken languages with level |
+| Courses | Courses with status |
+| Media | Podcast / video appearances |
+| Consuming | Books, wishlist, currently working |
+| Life | Values, hobbies, quote, favorites, setup |
+| Vision | Long-term goals |
+| Fun Facts | Fun facts list |
+| FAQ | Question + answer pairs |
+| About | Extended bio sections |
+| Changelog | Site update history |
+| Public Files | Browse, upload, delete files in `/public` |
+
+### Visibility control
+Every item in every section has a **👁 visible / hidden toggle**. Items marked hidden are stored in the content file but filtered out before rendering publicly. This lets you:
+- Add all projects but only show selected ones
+- Draft entries without publishing them
+- Hide outdated items without deleting them
+
+Hidden items appear dimmed in the admin with a grey "hidden" badge. Visible items show a green "visible" badge. Toggle is instant — save to persist.
+
+### API routes
+| Route | Method | Purpose |
+|---|---|---|
+| `/api/admin/auth` | POST | Verify password, return 24h token |
+| `/api/admin/content` | GET | Read a content `.ts` file |
+| `/api/admin/content` | POST | Write a content `.ts` file |
+| `/api/admin/files` | GET | List all files in `/public` recursively |
+| `/api/admin/files` | POST | Upload a file to `/public` |
+| `/api/admin/files` | DELETE | Delete a file from `/public` |
+
+### Environment variables
+```env
+ADMIN_PASSWORD=your-password-here
+ADMIN_JWT_SECRET=your-secret-here
+```
 
 ---
 
 ## Content Files
 
-All content lives in `/content/*.ts`. Edit these — components render automatically.
+All content lives in `/content/*.ts`. Edit via the admin panel or directly.
 
 | File | What it controls |
 |---|---|
 | `site-config.ts` | Name, role, tagline, email, social links, resume URL |
-| `projects.ts` | Projects (name, slug, stack, metrics, links, gallery) |
+| `projects.ts` | Projects (name, slug, stack, metrics, links, gallery, docs) |
 | `experience.ts` | Work history timeline |
 | `education.ts` | Degrees and institutions |
 | `skills.ts` | Tech stack grouped by category |
-| `achievements.ts` | Awards and recognitions |
+| `achievements.ts` | Awards, recognitions + NOW strip |
 | `certifications.ts` | Certs with credential URLs |
 | `research.ts` | Papers and publications |
 | `writing.ts` | Blog posts / articles |
-| `speaking.ts` | Talks and conferences |
+| `speaking.ts` | Speaking style + talks |
 | `testimonials.ts` | Quotes with name, title, initials |
 | `codingProfiles.ts` | LeetCode, Codeforces, etc. stats |
 | `openSource.ts` | OSS contributions |
@@ -108,6 +186,9 @@ All content lives in `/content/*.ts`. Edit these — components render automatic
 | `faq.ts` | Frequently asked questions |
 | `about.ts` | Extended bio |
 | `changelog.ts` | Site changelog entries |
+
+### `visible` field
+Every content type supports an optional `visible?: boolean` field. When `false`, the item is hidden from the public site. When `true` or absent, it renders normally. Set this via the admin toggle — no manual editing needed.
 
 ---
 
@@ -198,7 +279,8 @@ npm run build
 ## Before Deploy Checklist
 
 - [ ] Fill all `[bracket]` placeholders in `content/site-config.ts`
-- [ ] Fill all content files in `content/`
+- [ ] Fill all content files in `content/` (or use the admin panel)
+- [ ] Set `ADMIN_PASSWORD` and `ADMIN_JWT_SECRET` in `.env.local`
 - [ ] Add `public/resume.pdf`
 - [ ] Add real profile photo at `public/Profile.png`
 - [ ] Add `favicon.ico` to `public/`
@@ -218,20 +300,27 @@ git push origin main
 
 Or manually via Vercel dashboard → **Deployments** → **Redeploy**.
 
+Add `ADMIN_PASSWORD` and `ADMIN_JWT_SECRET` as environment variables in the Vercel project settings before deploying.
+
 ---
 
 ## Adding Content
 
-**New project** — add one object to `content/projects.ts`:
+**Via admin panel** — go to `/admin-x9k2`, log in, pick the section, click **+ Add**, fill fields, save.
+
+**Manually** — add one object to the relevant `content/*.ts` file:
+
 ```ts
+// content/projects.ts
 {
   slug: "my-project",
   name: "My Project",
   oneLiner: "One line description",
   status: "active",
+  featured: true,
+  visible: true,       // omit or true = shown publicly, false = hidden
   stack: ["Next.js", "TypeScript"],
   metrics: [{ label: "Users", value: "10k+" }],
-  links: [{ label: "Live", href: "https://..." }],
   problem: "...",
 }
 ```

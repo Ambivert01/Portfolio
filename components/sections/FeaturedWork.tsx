@@ -5,7 +5,7 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
 export function FeaturedWork() {
   const featured = projects
-    .filter((p) => p.featured)
+    .filter((p) => p.featured && p.visible !== false)
     .slice(0, 3);
 
   return (

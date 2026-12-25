@@ -6,6 +6,7 @@ export type Publication = {
   summary: string;
   link?: string;
   status: "published" | "ongoing" | "submitted";
+  visible?: boolean;
 };
 
 export const publications: Publication[] = [

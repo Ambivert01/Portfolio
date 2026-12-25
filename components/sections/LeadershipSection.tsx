@@ -18,7 +18,7 @@ export function LeadershipSection() {
         <h2 className="mt-2 font-display text-2xl font-medium text-fg md:text-3xl">Leadership & Community</h2>
       </RevealOnScroll>
       <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {leadership.map((l, i) => (
+        {leadership.filter(l => l.visible !== false).map((l, i) => (
           <RevealOnScroll key={l.org + l.role} delay={i * 0.08}>
             <Card className="flex h-full flex-col">
               <div className="flex items-start justify-between gap-3">

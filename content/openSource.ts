@@ -5,6 +5,7 @@ export type OSSContribution = {
   stars: string;
   link: string;
   year?: string;
+  visible?: boolean;
 };
 
 export const openSource: OSSContribution[] = [

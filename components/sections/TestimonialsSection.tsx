@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/Card";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
 const isPlaceholder = (t: (typeof testimonials)[0]) => t.name.startsWith("[");
-const realTestimonials = testimonials.filter((t) => !isPlaceholder(t));
+const realTestimonials = testimonials.filter((t) => !isPlaceholder(t) && t.visible !== false);
 
 export function TestimonialsSection() {
   return (

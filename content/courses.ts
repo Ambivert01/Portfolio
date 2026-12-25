@@ -3,6 +3,7 @@ export type Course = {
   instructor: string;
   platform: string;
   status: "completed" | "ongoing";
+  visible?: boolean;
 };
 
 export const courses: Course[] = [

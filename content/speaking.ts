@@ -4,6 +4,7 @@ export type Talk = {
   year: string;
   type: "talk" | "workshop" | "panel" | "anchoring";
   link: string;
+  visible?: boolean;
 };
 
 export const speakingStyle = {

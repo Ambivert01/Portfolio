@@ -4,6 +4,7 @@ export type LeadershipItem = {
   period: string;
   type: "leadership" | "mentorship" | "volunteering" | "community";
   description: string;
+  visible?: boolean;
 };
 
 export const leadership: LeadershipItem[] = [

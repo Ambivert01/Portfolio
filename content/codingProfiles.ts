@@ -3,6 +3,7 @@ export type CodingProfile = {
   handle: string;
   stat: string;
   url: string;
+  visible?: boolean;
 };
 
 export const codingProfiles: CodingProfile[] = [

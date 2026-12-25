@@ -4,6 +4,7 @@ export type ExperienceItem = {
   period: string;
   summary: string;
   current?: boolean;
+  visible?: boolean;
 };
 
 export const experience: ExperienceItem[] = [
