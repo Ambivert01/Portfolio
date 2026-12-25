@@ -25,20 +25,22 @@ type Project = {
 
 function parse(src: string): Project[] {
   try {
-    // Extract just the array using a balanced bracket approach via JSON.parse after stripping TS types
     const start = src.indexOf("export const projects");
     const arrStart = src.indexOf("[", start);
     if (arrStart === -1) return [];
-    let depth = 0, i = arrStart, inStr = false, strChar = "";
+    let depth = 0, i = arrStart, inStr = false, strChar = "", inTemplate = false;
     for (; i < src.length; i++) {
       const c = src[i];
-      if (inStr) { if (c === strChar && src[i-1] !== "\\") inStr = false; continue; }
+      if (inTemplate) { if (c === '`' && src[i-1] !== '\\') inTemplate = false; continue; }
+      if (inStr) { if (c === strChar && src[i-1] !== '\\') inStr = false; continue; }
+      if (c === '`') { inTemplate = true; continue; }
       if (c === '"' || c === "'") { inStr = true; strChar = c; continue; }
-      if (c === "[" || c === "{") depth++;
-      if (c === "]" || c === "}") { depth--; if (depth === 0) break; }
+      if (c === '[' || c === '{') depth++;
+      if (c === ']' || c === '}') { depth--; if (depth === 0) break; }
     }
-    const raw = src.slice(arrStart, i + 1);
-    return JSON.parse(raw);
+    const literal = src.slice(arrStart, i + 1);
+    // eslint-disable-next-line no-new-func
+    return new Function(`"use strict"; return (${literal})`)() as Project[];
   } catch { return []; }
 }
 

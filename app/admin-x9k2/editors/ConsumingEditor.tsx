@@ -1,21 +1,12 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, Select, StringListEditor } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, Select, StringListEditor, extractExport } from "./shared";
 
 type Book = { title: string; status: string; year: string };
 type Consuming = { wishlist: string[]; books: Book[]; currentlyWorking: string };
 
 function parse(src: string): Consuming {
-  try {
-    const wm = src.match(/wishlist:\s*(\[[\s\S]*?\])/);
-    const bm = src.match(/books:\s*(\[[\s\S]*?\])/);
-    const cm = src.match(/currentlyWorking:\s*"([^"]*)"/);
-    return {
-      wishlist: wm ? JSON.parse(wm[1].replace(/,(\s*[\]}])/g,"$1")) : [],
-      books: bm ? JSON.parse(bm[1].replace(/,(\s*[\]}])/g,"$1")) : [],
-      currentlyWorking: cm?.[1] ?? "",
-    };
-  } catch { return { wishlist:[], books:[], currentlyWorking:"" }; }
+  return extractExport<Consuming>(src, "consuming") ?? { wishlist:[], books:[], currentlyWorking:"" };
 }
 
 function serialize(d: Consuming): string {

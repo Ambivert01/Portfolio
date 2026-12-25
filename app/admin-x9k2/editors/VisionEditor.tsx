@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select, extractExport } from "./shared";
 
 type V = { title: string; status: string; description: string; visible?: boolean };
 
 function parse(src: string): V[] {
-  try {
-    const m = src.match(/export const visionBoard[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const visionBoard[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<V[]>(src, "visionBoard") ?? [];
 }
 
 function serialize(items: V[]): string {

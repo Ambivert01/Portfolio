@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select, extractExport } from "./shared";
 
 type O = { repo: string; role: string; description: string; stars: string; link: string; year?: string; visible?: boolean };
 
 function parse(src: string): O[] {
-  try {
-    const m = src.match(/export const openSource[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const openSource[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<O[]>(src, "openSource") ?? [];
 }
 
 function serialize(items: O[]): string {

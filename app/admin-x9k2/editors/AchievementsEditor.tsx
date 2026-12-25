@@ -1,18 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, extractExport } from "./shared";
 
 type Achievement = { title: string; org: string; year: string; description: string; image?: string; visible?: boolean };
 type Now = { building: string; learning: string; location: string; position: string; updatedAt: string };
 
 function parse(src: string): { items: Achievement[]; now: Now } {
-  try {
-    const am = src.match(/export const achievements[^=]*=\s*(\[[\s\S]*?\]);\s*\nexport/);
-    const nm = src.match(/export const now\s*=\s*(\{[\s\S]*?\});\s*$/m);
-    const items = am ? JSON.parse(am[1].replace(/,(\s*[\]}])/g,"$1")) : [];
-    const now = nm ? JSON.parse(nm[1].replace(/,(\s*[\]}])/g,"$1")) : { building:"",learning:"",location:"",position:"",updatedAt:"" };
-    return { items, now };
-  } catch { return { items:[], now:{building:"",learning:"",location:"",position:"",updatedAt:""} }; }
+  const items = extractExport<Achievement[]>(src, "achievements") ?? [];
+  const now = extractExport<Now>(src, "now") ?? { building:"",learning:"",location:"",position:"",updatedAt:"" };
+  return { items, now };
 }
 
 function serialize(items: Achievement[], now: Now): string {

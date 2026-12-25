@@ -1,18 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, extractExport } from "./shared";
 
 type Edu = { institution: string; degree: string; period: string; score?: string; notes?: string };
 type Score = { test: string; score: string; year: string };
 
 function parse(src: string): { edu: Edu[]; scores: Score[] } {
-  try {
-    const em = src.match(/export const education[^=]*=\s*(\[[\s\S]*?\]);/);
-    const sm = src.match(/export const testScores[^=]*=\s*(\[[\s\S]*?\]);/);
-    const edu = em ? JSON.parse(em[1].replace(/,(\s*[\]}])/g,"$1")) : [];
-    const scores = sm ? JSON.parse(sm[1].replace(/,(\s*[\]}])/g,"$1")) : [];
-    return { edu, scores };
-  } catch { return { edu: [], scores: [] }; }
+  const edu = extractExport<Edu[]>(src, "education") ?? [];
+  const scores = extractExport<Score[]>(src, "testScores") ?? [];
+  return { edu, scores };
 }
 
 function serialize(edu: Edu[], scores: Score[]): string {

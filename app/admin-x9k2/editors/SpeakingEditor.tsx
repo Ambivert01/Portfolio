@@ -1,19 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select, StringListEditor } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select, StringListEditor, extractExport } from "./shared";
 
 type Talk = { title: string; event: string; year: string; type: string; link: string; visible?: boolean };
 type Style = { headline: string; traits: string[]; note: string };
 
 function parse(src: string): { talks: Talk[]; style: Style } {
-  try {
-    const tm = src.match(/export const talks[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const talks[^=]*=\s*(\[[\s\S]*\])/);
-    const sm = src.match(/export const speakingStyle\s*=\s*(\{[\s\S]*?\});\s*\nexport/);
-    const talks = tm ? JSON.parse(tm[1].replace(/,(\s*[\]}])/g,"$1")) : [];
-    const style = sm ? JSON.parse(sm[1].replace(/,(\s*[\]}])/g,"$1")) : { headline:"",traits:[],note:"" };
-    return { talks, style };
-  } catch { return { talks:[], style:{headline:"",traits:[],note:""} }; }
+  const talks = extractExport<Talk[]>(src, "talks") ?? [];
+  const style = extractExport<Style>(src, "speakingStyle") ?? { headline:"", traits:[], note:"" };
+  return { talks, style };
 }
 
 function serialize(talks: Talk[], style: Style): string {

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, StringListEditor } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, StringListEditor, extractExport } from "./shared";
 
 type KV = { category: string; value: string };
 type Life = {
@@ -12,21 +12,7 @@ type Life = {
 };
 
 function parse(src: string): Life {
-  try {
-    const vm = src.match(/values:\s*(\[[\s\S]*?\]),/);
-    const hm = src.match(/hobbies:\s*(\[[\s\S]*?\]),/);
-    const qm = src.match(/quote:\s*(\{[\s\S]*?\}),/);
-    const fm = src.match(/favorites:\s*(\[[\s\S]*?\]),/);
-    const sm = src.match(/setup:\s*(\[[\s\S]*?\]),?\s*\}/);
-    const clean = (s: string) => s.replace(/,(\s*[\]}])/g,"$1");
-    return {
-      values: vm ? JSON.parse(clean(vm[1])) : [],
-      hobbies: hm ? JSON.parse(clean(hm[1])) : [],
-      quote: qm ? JSON.parse(clean(qm[1])) : { text:"", author:"" },
-      favorites: fm ? JSON.parse(clean(fm[1])) : [],
-      setup: sm ? JSON.parse(clean(sm[1])) : [],
-    };
-  } catch { return { values:[], quote:{text:"",author:""}, hobbies:[], favorites:[], setup:[] }; }
+  return extractExport<Life>(src, "life") ?? { values:[], quote:{text:"",author:""}, hobbies:[], favorites:[], setup:[] };
 }
 
 function serialize(d: Life): string {

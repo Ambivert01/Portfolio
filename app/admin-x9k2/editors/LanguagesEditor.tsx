@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, Select } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, Select, extractExport } from "./shared";
 
 type L = { name: string; level: string; visible?: boolean };
 
 function parse(src: string): L[] {
-  try {
-    const m = src.match(/export const spokenLanguages[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const spokenLanguages[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<L[]>(src, "spokenLanguages") ?? [];
 }
 
 function serialize(items: L[]): string {

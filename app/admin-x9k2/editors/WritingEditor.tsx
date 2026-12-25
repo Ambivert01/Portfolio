@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select, extractExport } from "./shared";
 
 type Article = { title: string; platform: string; year: string; summary: string; link: string; visible?: boolean };
 
 function parse(src: string): Article[] {
-  try {
-    const m = src.match(/export const articles[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const articles[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<Article[]>(src, "articles") ?? [];
 }
 
 function serialize(items: Article[]): string {

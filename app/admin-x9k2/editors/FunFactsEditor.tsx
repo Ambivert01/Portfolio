@@ -1,14 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, EditorHeader, Loader, StringListEditor } from "./shared";
+import { fetchContent, saveContent, SaveBar, EditorHeader, Loader, StringListEditor, extractExport } from "./shared";
 
 function parse(src: string): string[] {
-  try {
-    const m = src.match(/export const funFacts[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const funFacts[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<string[]>(src, "funFacts") ?? [];
 }
 
 function serialize(items: string[]): string {

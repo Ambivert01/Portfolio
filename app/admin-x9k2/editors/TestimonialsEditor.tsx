@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, extractExport } from "./shared";
 
 type T = { quote: string; name: string; title: string; avatarInitials: string; visible?: boolean };
 
 function parse(src: string): T[] {
-  try {
-    const m = src.match(/export const testimonials[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const testimonials[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<T[]>(src, "testimonials") ?? [];
 }
 
 function serialize(items: T[]): string {

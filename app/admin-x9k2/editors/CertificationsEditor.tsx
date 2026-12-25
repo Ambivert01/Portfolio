@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, extractExport } from "./shared";
 
 type Cert = { name: string; issuer: string; year: string; image?: string; visible?: boolean };
 
 function parse(src: string): Cert[] {
-  try {
-    const m = src.match(/export const certifications[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const certifications[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<Cert[]>(src, "certifications") ?? [];
 }
 
 function serialize(items: Cert[]): string {

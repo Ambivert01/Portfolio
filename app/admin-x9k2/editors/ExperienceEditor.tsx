@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, extractExport } from "./shared";
 
 type Item = { org: string; role: string; period: string; summary: string; current?: boolean; visible?: boolean };
 
 function parse(src: string): Item[] {
-  try {
-    const m = src.match(/export const experience[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const experience[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g, "$1"));
-  } catch { return []; }
+  return extractExport<Item[]>(src, "experience") ?? [];
 }
 
 function serialize(items: Item[]): string {

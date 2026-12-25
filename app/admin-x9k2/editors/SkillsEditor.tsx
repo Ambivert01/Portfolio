@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, StringListEditor } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, StringListEditor, extractExport } from "./shared";
 
 type Group = { group: string; items: string[] };
 
 function parse(src: string): Group[] {
-  try {
-    const m = src.match(/export const skillGroups[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const skillGroups[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<Group[]>(src, "skillGroups") ?? [];
 }
 
 function serialize(groups: Group[]): string {

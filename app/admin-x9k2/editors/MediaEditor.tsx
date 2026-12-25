@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, extractExport } from "./shared";
 
 type M = { label: string; description: string; href: string };
 
 function parse(src: string): M[] {
-  try {
-    const m = src.match(/export const mediaDownloads[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const mediaDownloads[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<M[]>(src, "mediaDownloads") ?? [];
 }
 
 function serialize(items: M[]): string {

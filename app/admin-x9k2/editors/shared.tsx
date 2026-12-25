@@ -56,6 +56,40 @@ export function useContent<T>(token: string, file: string, parse: (src: string) 
   return { data, src, loading, saving, status, save, setData, setSrc };
 }
 
+// ── TS literal evaluator ─────────────────────────────────────────────────────
+// Safely evaluates a TypeScript array/object literal (unquoted keys, trailing
+// commas, template literals, comments) — used by all editor parse() functions.
+export function evalTS<T>(literal: string): T {
+  // eslint-disable-next-line no-new-func
+  return new Function(`"use strict"; return (${literal})`)() as T;
+}
+
+// Extract the value of a named export from a TS source file and eval it.
+export function extractExport<T>(src: string, exportName: string): T | null {
+  // Match: export const NAME ... = <value> (array or object)
+  const re = new RegExp(`export\\s+const\\s+${exportName}[^=]*=\\s*`);
+  const match = re.exec(src);
+  if (!match) return null;
+  const start = match.index + match[0].length;
+  // Find balanced bracket
+  const open = src[start];
+  const close = open === '[' ? ']' : open === '{' ? '}' : null;
+  if (!close) return null;
+  let depth = 0, i = start, inStr = false, strChar = '';
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (inStr) {
+      if (c === strChar && src[i - 1] !== '\\') inStr = false;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') { inStr = true; strChar = c; continue; }
+    if (c === open) depth++;
+    if (c === close) { depth--; if (depth === 0) break; }
+  }
+  const literal = src.slice(start, i + 1);
+  try { return evalTS<T>(literal); } catch { return null; }
+}
+
 // ── Serializers ──────────────────────────────────────────────────────────────
 
 export function serialize(value: unknown): string {

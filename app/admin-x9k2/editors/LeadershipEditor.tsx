@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, Textarea, SectionCard, AddButton, EditorHeader, Loader, Select, extractExport } from "./shared";
 
 type L = { org: string; role: string; period: string; type: string; description: string; visible?: boolean };
 
 function parse(src: string): L[] {
-  try {
-    const m = src.match(/export const leadership[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const leadership[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<L[]>(src, "leadership") ?? [];
 }
 
 function serialize(items: L[]): string {

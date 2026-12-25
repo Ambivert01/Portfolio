@@ -1,16 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, Select } from "./shared";
+import { fetchContent, saveContent, SaveBar, Field, Input, SectionCard, AddButton, EditorHeader, Loader, Select, extractExport } from "./shared";
 
 type C = { name: string; instructor: string; platform: string; status: string; visible?: boolean };
 
 function parse(src: string): C[] {
-  try {
-    const m = src.match(/export const courses[^=]*=\s*(\[[\s\S]*?\]);?\s*$/m)
-      ?? src.match(/export const courses[^=]*=\s*(\[[\s\S]*\])/);
-    if (!m) return [];
-    return JSON.parse(m[1].replace(/,(\s*[\]}])/g,"$1"));
-  } catch { return []; }
+  return extractExport<C[]>(src, "courses") ?? [];
 }
 
 function serialize(items: C[]): string {
